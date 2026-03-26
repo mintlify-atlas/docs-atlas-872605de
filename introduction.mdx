@@ -1,0 +1,55 @@
+---
+title: "Introduction"
+description: "Nano-vLLM is a lightweight LLM inference engine built from scratch in ~1,200 lines of Python."
+---
+
+Nano-vLLM is a clean, readable reimplementation of [vLLM](https://github.com/vllm-project/vllm) built from scratch. It delivers comparable — and in some configurations faster — throughput than vLLM, while keeping the entire codebase under 1,200 lines of Python.
+
+The API mirrors vLLM's interface, so if you're already familiar with vLLM you can start using Nano-vLLM immediately.
+
+## Performance
+
+Benchmark run on an RTX 4070 Laptop (8 GB) with the Qwen3-0.6B model, 256 sequences, input lengths randomly sampled between 100–1024 tokens, and output lengths randomly sampled between 100–1024 tokens.
+
+| Inference Engine | Output Tokens | Time (s) | Throughput (tokens/s) |
+|------------------|--------------|----------|-----------------------|
+| vLLM             | 133,966      | 98.37    | 1,361.84              |
+| Nano-vLLM        | 133,966      | 93.41    | **1,434.13**          |
+
+<Note>
+  Benchmark results are hardware- and model-dependent. Run `bench.py` from the repository to reproduce or measure performance on your own hardware.
+</Note>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Fast Offline Inference" icon="bolt" href="/guides/benchmarking">
+    Throughput comparable to — and sometimes exceeding — vLLM on the same hardware.
+  </Card>
+  <Card title="Readable Codebase" icon="book-open" href="/architecture/overview">
+    The entire engine is implemented in ~1,200 lines of Python, making it easy to read, understand, and modify.
+  </Card>
+  <Card title="Prefix Caching" icon="database" href="/guides/prefix-caching">
+    Reuse KV-cache blocks for shared prompt prefixes, reducing redundant computation across requests.
+  </Card>
+  <Card title="Tensor Parallelism" icon="server" href="/guides/tensor-parallelism">
+    Distribute model weights across multiple GPUs with configurable `tensor_parallel_size` (1–8 GPUs).
+  </Card>
+  <Card title="CUDA Graphs" icon="microchip" href="/architecture/model-runner">
+    Capture and replay decode steps as CUDA graphs to reduce kernel launch overhead and improve throughput.
+  </Card>
+  <Card title="Flash Attention" icon="lightning-bolt" href="/architecture/model-runner">
+    Uses `flash-attn` for memory-efficient attention computation with reduced VRAM usage.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" href="/installation" icon="download">
+    Install Nano-vLLM and its dependencies.
+  </Card>
+  <Card title="Quickstart" href="/quickstart" icon="rocket">
+    Run your first inference in minutes.
+  </Card>
+</CardGroup>

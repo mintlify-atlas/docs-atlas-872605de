@@ -1,80 +1,134 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Run LLM inference with Nano-vLLM in a few lines of Python."
 ---
 
-## Get started in three steps
+This guide walks you through running your first inference with Nano-vLLM. You should have already [installed Nano-vLLM](/installation) and downloaded a model before continuing.
 
-Get your documentation site running locally and make your first customization.
+## Basic Usage
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Import LLM and SamplingParams">
+    The public API is exported directly from the `nanovllm` package:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```python
+    from nanovllm import LLM, SamplingParams
+    ```
+  </Step>
 
-### Step 2: Deploy your changes
+  <Step title="Initialize the LLM engine">
+    Pass the path to your local model directory. Use `enforce_eager=True` to disable CUDA graphs (useful for debugging or low-VRAM setups) and `tensor_parallel_size` to spread the model across multiple GPUs.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```python
+    llm = LLM("/path/to/your/model", enforce_eager=True, tensor_parallel_size=1)
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    <Note>
+      `tensor_parallel_size` must be between 1 and 8. Set it to the number of GPUs you want to use.
+    </Note>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Define sampling parameters">
+    `SamplingParams` controls how tokens are sampled during generation:
 
-### Step 3: Go live
+    ```python
+    sampling_params = SamplingParams(temperature=0.6, max_tokens=256)
+    ```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    | Parameter | Type | Default | Description |
+    |-----------|------|---------|-------------|
+    | `temperature` | `float` | `1.0` | Sampling temperature. Must be greater than 0 (greedy decoding is not supported). |
+    | `max_tokens` | `int` | `64` | Maximum number of tokens to generate per sequence. |
+    | `ignore_eos` | `bool` | `False` | If `True`, continue generating past the EOS token. |
+  </Step>
 
-## Next steps
+  <Step title="Generate completions">
+    Pass a list of prompt strings and the sampling parameters to `llm.generate()`:
 
-Now that you have your docs running, explore these key features:
+    ```python
+    prompts = ["Hello, Nano-vLLM."]
+    outputs = llm.generate(prompts, sampling_params)
+    ```
 
-<CardGroup cols={2}>
+    `generate()` processes all prompts in a single batched call and returns a list of output dictionaries — one per prompt.
+  </Step>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+  <Step title="Access the results">
+    Each element of `outputs` is a dictionary with two keys:
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+    - `"text"` — the generated text as a string
+    - `"token_ids"` — the generated token IDs as a list of integers
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+    ```python
+    print(outputs[0]["text"])       # generated string
+    print(outputs[0]["token_ids"]) # list of token IDs
+    ```
+  </Step>
+</Steps>
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+## Full Examples
 
-</CardGroup>
+<CodeGroup>
+
+```python With Chat Template
+import os
+from nanovllm import LLM, SamplingParams
+from transformers import AutoTokenizer
+
+path = os.path.expanduser("~/huggingface/Qwen3-0.6B/")
+tokenizer = AutoTokenizer.from_pretrained(path)
+llm = LLM(path, enforce_eager=True, tensor_parallel_size=1)
+
+sampling_params = SamplingParams(temperature=0.6, max_tokens=256)
+prompts = [
+    "introduce yourself",
+    "list all prime numbers within 100",
+]
+
+# Apply the model's chat template before passing to the engine
+prompts = [
+    tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+    for prompt in prompts
+]
+
+outputs = llm.generate(prompts, sampling_params)
+
+for prompt, output in zip(prompts, outputs):
+    print(f"Prompt: {prompt!r}")
+    print(f"Completion: {output['text']!r}")
+```
+
+```python Without Chat Template
+from nanovllm import LLM, SamplingParams
+
+llm = LLM("/path/to/your/model", enforce_eager=True, tensor_parallel_size=1)
+sampling_params = SamplingParams(temperature=0.6, max_tokens=256)
+
+prompts = ["Hello, Nano-vLLM."]
+outputs = llm.generate(prompts, sampling_params)
+
+print(outputs[0]["text"])
+```
+
+</CodeGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Instruction-tuned models (such as Qwen3, Llama-Instruct, etc.) expect input formatted with their chat template. Use `tokenizer.apply_chat_template()` as shown above, or the model may produce low-quality output.
 </Note>
+
+## Output Format
+
+`llm.generate()` returns a list of dictionaries, one per input prompt:
+
+```python
+[
+    {"text": "<generated text>", "token_ids": [id1, id2, ...]},
+    ...
+]
+```
+
+The order of outputs matches the order of the input `prompts` list.

@@ -1,0 +1,82 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "Nano-vLLM",
+  "projectDescription": "A lightweight, readable vLLM implementation built from scratch in ~1,200 lines of Python, delivering comparable inference throughput with prefix caching, tensor parallelism, CUDA graphs, and Flash Attention.",
+  "theme": "luma",
+  "primaryColor": "#848484",
+  "lightColor": "#151515",
+  "darkColor": "#d8d8d8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/inference",
+              "guides/tensor-parallelism",
+              "guides/prefix-caching",
+              "guides/benchmarking"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/scheduler",
+              "architecture/kv-cache",
+              "architecture/model-runner"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/llm",
+              "api/sampling-params",
+              "api/config"
+            ]
+          },
+          {
+            "group": "Internals",
+            "pages": [
+              "api/engine",
+              "api/layers"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Fast offline inference with throughput comparable to vLLM",
+    "Readable ~1,200-line Python codebase for learning and research",
+    "Prefix caching for reusing KV cache across repeated prompt prefixes",
+    "Tensor parallelism across multiple GPUs via PyTorch NCCL",
+    "CUDA graph capture for low-latency decode batching",
+    "Flash Attention integration for efficient attention computation",
+    "Automatic KV cache allocation based on available GPU memory",
+    "Continuous batching with prefill/decode scheduling"
+  ],
+  "publicApiSurface": [
+    "LLM(model, **kwargs) — main inference class",
+    "LLM.generate(prompts, sampling_params, use_tqdm) -> list[dict]",
+    "LLM.add_request(prompt, sampling_params)",
+    "LLM.step() -> (outputs, num_tokens)",
+    "SamplingParams(temperature, max_tokens, ignore_eos)",
+    "Config(model, max_num_batched_tokens, max_num_seqs, max_model_len, gpu_memory_utilization, tensor_parallel_size, enforce_eager, kvcache_block_size)"
+  ]
+}
